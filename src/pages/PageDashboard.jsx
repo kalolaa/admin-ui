@@ -8,7 +8,6 @@ import {
   ArrowLeftRight,
   Wallet,
   ChartNoAxesColumnIncreasing,
-  UserRound,
 } from "lucide-react";
 
 function PageDashboard({ user, onLogout, onUpdateUser }) {
@@ -16,6 +15,12 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const clockInterval = setInterval(() => setCurrentTime(new Date()), 60000);
+    return () => clearInterval(clockInterval);
+  }, []);
 
   const [profileForm, setProfileForm] = useState({
     name: user.name,
@@ -131,6 +136,27 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
 
   const savings = balance - openingBalance;
 
+  const expenseByCategory = transactions
+    .filter(item => item.type === "expense")
+    .reduce((result, item) => {
+      const category = item.category || "Other";
+      result[category] = (result[category] || 0) + item.amount;
+      return result;
+    }, {});
+
+  const categoryEntries = Object.entries(expenseByCategory)
+    .sort((a, b) => b[1] - a[1]);
+  const categoryColors = ["#b4f4d4", "#f6d58b", "#a9c8e8", "#f2b7b7", "#d1c2f0", "#b8d9d3"];
+  const categoryTotal = categoryEntries.reduce((sum, [, amount]) => sum + amount, 0);
+  let categoryOffset = 0;
+  const categoryGradient = categoryEntries.length
+    ? `conic-gradient(${categoryEntries.map(([, amount], index) => {
+        const start = categoryOffset;
+        categoryOffset += categoryTotal ? (amount / categoryTotal) * 100 : 0;
+        return `${categoryColors[index % categoryColors.length]} ${start}% ${categoryOffset}%`;
+      }).join(", ")})`
+    : "conic-gradient(rgba(255,255,255,0.18) 0% 100%)";
+
   const formatRupiah = (value) =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -217,6 +243,8 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
 
       return {
         label: bucket.label,
+        start: bucket.start,
+        end: bucket.end,
         income: items
           .filter(item => item.type === "income")
           .reduce((sum, item) => sum + item.amount, 0),
@@ -226,6 +254,33 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
       };
     });
   })();
+
+  const statisticsStart = weeklyStats[0]?.start;
+  const statisticsEnd = weeklyStats[weeklyStats.length - 1]?.end;
+  const statisticsExpenses = transactions.filter(item => {
+    if (item.type !== "expense") return false;
+    const date = new Date(item.date + "T00:00:00");
+    return date >= statisticsStart && date <= statisticsEnd;
+  });
+  const statisticsExpenseByCategory = statisticsExpenses.reduce((result, item) => {
+    const category = item.category || "Other";
+    result[category] = (result[category] || 0) + item.amount;
+    return result;
+  }, {});
+  const statisticsCategoryEntries = Object.entries(statisticsExpenseByCategory)
+    .sort((a, b) => b[1] - a[1]);
+  const statisticsCategoryTotal = statisticsCategoryEntries.reduce(
+    (sum, [, amount]) => sum + amount, 0
+  );
+  let statisticsCategoryOffset = 0;
+  const statisticsCategoryGradient = statisticsCategoryEntries.length
+    ? `conic-gradient(${statisticsCategoryEntries.map(([, amount], index) => {
+        const start = statisticsCategoryOffset;
+        statisticsCategoryOffset += statisticsCategoryTotal
+          ? (amount / statisticsCategoryTotal) * 100 : 0;
+        return `${categoryColors[index % categoryColors.length]} ${start}% ${statisticsCategoryOffset}%`;
+      }).join(", ")})`
+    : "conic-gradient(rgba(255,255,255,0.18) 0% 100%)";
 
   const maxChartValue = Math.max(
     ...weeklyStats.flatMap(day => [day.income, day.expense]),
@@ -624,7 +679,7 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
       case "My Wallet":
         return (
           <>
-            <section className="balance-card">
+            <section className="balance-card wallet-balance-card">
               <div>
                 <p>My Total Wallet Balance</p>
                 <h2>{formatRupiah(balance)}</h2>
@@ -633,7 +688,7 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
               <div className="balance-icon">◈</div>
             </section>
 
-            <section className="summary-grid">
+            <section className="summary-grid wallet-summary-grid">
               <div className="summary-card">
                 <span>Total Income</span>
                 <h2>{formatRupiah(income)}</h2>
@@ -647,10 +702,78 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
                 <h2>{formatRupiah(openingBalance)}</h2>
               </div>
             </section>
+
+            <section className="wallet-overview-grid">
+              <div className="dashboard-panel wallet-activity-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Recent Wallet Activity</h3>
+                    <p>Your latest income and expenses</p>
+                  </div>
+                  <button
+                    className="view-all-button"
+                    onClick={() => setActivePage("Transactions")}
+                    type="button"
+                  >
+                    View All →
+                  </button>
+                </div>
+                {renderTransactionList(transactions.slice(0, 5))}
+              </div>
+
+              <div className="dashboard-panel wallet-savings-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Savings Overview</h3>
+                    <p>Your savings goals progress</p>
+                  </div>
+                </div>
+                <div className="wallet-total-saved">
+                  <span>Total Saved</span>
+                  <h2>{formatRupiah(goals.reduce((sum, goal) => sum + Number(goal.saved || 0), 0))}</h2>
+                  <small>From {goals.length} active {goals.length === 1 ? "goal" : "goals"}</small>
+                  {(() => {
+                    const totalSaved = goals.reduce((sum, goal) => sum + Number(goal.saved || 0), 0);
+                    const totalTarget = goals.reduce((sum, goal) => sum + Number(goal.target || 0), 0);
+                    const progress = totalTarget ? Math.min((totalSaved / totalTarget) * 100, 100) : 0;
+                    return (
+                      <>
+                        <div className="overview-track">
+                          <div className="overview-fill income-fill" style={{ width: `${progress}%` }} />
+                        </div>
+                        <div className="wallet-savings-meta">
+                          <span>Target: {formatRupiah(totalTarget)}</span>
+                          <strong>{Math.round(progress)}%</strong>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+
+                <div className="wallet-goal-list">
+                  {goals.length === 0 ? (
+                    <p className="empty-transactions">Belum ada goal tabungan.</p>
+                  ) : goals.map(goal => {
+                    const progress = Math.min((Number(goal.saved || 0) / Number(goal.target || 1)) * 100, 100);
+                    return (
+                      <div className="wallet-goal-item" key={goal.id}>
+                        <div className="wallet-goal-heading">
+                          <strong>{goal.name}</strong>
+                          <span>{Math.round(progress)}%</span>
+                        </div>
+                        <div className="overview-track">
+                          <div className="overview-fill income-fill" style={{ width: `${progress}%` }} />
+                        </div>
+                        <small>{formatRupiah(goal.saved)} of {formatRupiah(goal.target)}</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
           </>
         );
 
-      
       case "Statistics":
         return (
           <>
@@ -671,49 +794,79 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
               </div>
             </section>
 
-            <section className="dashboard-panel">
-              <h3>Financial Statistics</h3>
-              <p>Income and expense overview</p>
-
-              <div className="statistics-filter">
-                <select
-                  value={selectedPeriod}
-                  onChange={e => setSelectedPeriod(e.target.value)}
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                </select>
-              </div>
-
-              <div className="chart">
-                {weeklyStats.map((day, index) => (
-                  <div className="chart-column" key={index}>
-                    <div className="chart-bars">
-                      <div
-                        className="chart-bar income-bar"
-                        style={{
-                          height: `${(day.income / maxChartValue) * 100}%`,
-                        }}
-                        data-tooltip={`Income: ${formatRupiah(day.income)}`}
-                      />
-
-                      <div
-                        className="chart-bar expense-bar"
-                        style={{
-                          height: `${(day.expense / maxChartValue) * 100}%`,
-                        }}
-                        data-tooltip={`Expense: ${formatRupiah(day.expense)}`}
-                      />
-                    </div>
-                    <small>{day.label}</small>
+            <section className="statistics-visual-grid">
+              <div className="dashboard-panel statistics-chart-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Financial Statistics</h3>
+                    <p>Income and expense overview</p>
                   </div>
-                ))}
+                  <div className="statistics-filter">
+                    <select
+                      value={selectedPeriod}
+                      onChange={e => setSelectedPeriod(e.target.value)}
+                      aria-label="Pilih periode statistik"
+                    >
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="chart">
+                  {weeklyStats.map((day, index) => (
+                    <div className="chart-column" key={`${selectedPeriod}-${day.label}-${index}`}>
+                      <div className="chart-bars">
+                        <div
+                          className={`chart-bar income-bar${day.income === 0 ? " is-zero" : ""}`}
+                          style={{ height: `${day.income ? Math.max((day.income / maxChartValue) * 100, 3) : 0}%` }}
+                          title={`Income: ${formatRupiah(day.income)}`}
+                          data-tooltip={`Income: ${formatRupiah(day.income)}`}
+                        />
+                        <div
+                          className={`chart-bar expense-bar${day.expense === 0 ? " is-zero" : ""}`}
+                          style={{ height: `${day.expense ? Math.max((day.expense / maxChartValue) * 100, 3) : 0}%` }}
+                          title={`Expense: ${formatRupiah(day.expense)}`}
+                          data-tooltip={`Expense: ${formatRupiah(day.expense)}`}
+                        />
+                      </div>
+                      <small>{day.label}</small>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="chart-legend">
+                  <span><i className="legend-income" /> Income</span>
+                  <span><i className="legend-expense" /> Expense</span>
+                </div>
               </div>
 
-              <div className="chart-legend">
-                <span><i className="legend-income" /> Income</span>
-                <span><i className="legend-expense" /> Expense</span>
+              <div className="dashboard-panel statistics-breakdown-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Expense Breakdown</h3>
+                    <p>Spending by category · {selectedPeriod}</p>
+                  </div>
+                </div>
+                <div className="expense-breakdown-content">
+                  <div className="expense-donut" style={{ background: statisticsCategoryGradient }}>
+                    <div className="expense-donut-center">
+                      <strong>{formatRupiah(statisticsCategoryTotal)}</strong>
+                      <span>Period Expense</span>
+                    </div>
+                  </div>
+                  <div className="expense-category-list">
+                    {statisticsCategoryEntries.length === 0 ? (
+                      <p className="empty-transactions">Belum ada pengeluaran pada periode ini.</p>
+                    ) : statisticsCategoryEntries.map(([category, amount], index) => (
+                      <div className="expense-category-row" key={category}>
+                        <span><i style={{ background: categoryColors[index % categoryColors.length] }} />{category}</span>
+                        <strong>{statisticsCategoryTotal ? Math.round(amount / statisticsCategoryTotal * 100) : 0}%</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </section>
           </>
@@ -808,178 +961,97 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
       default:
         return (
           <>
-            <section className="balance-card dashboard-hero">
-              <div>
-                <span className="dashboard-eyebrow">YOUR TOTAL BALANCE</span>
-                <h2>{formatRupiah(balance)}</h2>
-                <p>Available balance in your account</p>
-              </div>
-              <div className="balance-icon">◈</div>
-            </section>
-
-            <section className="summary-grid">
+            <section className="summary-grid dashboard-kpis">
               <div className="summary-card">
-                <span>↗ Total Income</span>
+                <span>Total Balance</span>
+                <h2>{formatRupiah(balance)}</h2>
+                <small>Available balance</small>
+              </div>
+              <div className="summary-card">
+                <span className="income">↗ Total Income</span>
                 <h2>{formatRupiah(income)}</h2>
                 <small>All recorded income</small>
               </div>
-
               <div className="summary-card">
-                <span>↘ Total Expense</span>
+                <span className="expense">↘ Total Expense</span>
                 <h2>{formatRupiah(expense)}</h2>
                 <small>All recorded expenses</small>
               </div>
-
               <div className="summary-card">
-                <span>▣ Total Savings</span>
+                <span>Total Savings</span>
                 <h2>{formatRupiah(savings)}</h2>
                 <small>Net balance change</small>
               </div>
             </section>
 
-            <section className="dashboard-content">
-              <div className="dashboard-panel">
+            <section className="dashboard-content dashboard-analytics">
+              <div className="dashboard-panel analytics-trend">
                 <div className="panel-heading">
                   <div>
-                    <h3>Financial Overview</h3>
-                    <p>Your income and expense summary</p>
+                    <h3>Financial Trends</h3>
+                    <p>Income and expense activity</p>
                   </div>
-                  <span>Overview</span>
+                  <button className="view-all-button" onClick={() => setActivePage("Statistics")} type="button">
+                    View Statistics →
+                  </button>
                 </div>
-
-                <div className="overview-item">
-                  <div>
-                    <span>Income</span>
-                    <strong className="income">
-                      {formatRupiah(income)}
-                    </strong>
-                  </div>
-                  <div className="overview-track">
-                    <div
-                      className="overview-fill income-fill"
-                      style={{
-                        width: `${income + expense === 0 ? 0 : (income / (income + expense)) * 100}%`,
-                      }}
-                    />
-                  </div>
+                <div className="chart">
+                  {weeklyStats.map((day, index) => (
+                    <div className="chart-column" key={index}>
+                      <div className="chart-bars">
+                        <div className="chart-bar income-bar" style={{ height: `${(day.income / maxChartValue) * 100}%` }} title={`Income: ${formatRupiah(day.income)}`}
+                          data-tooltip={`Income: ${formatRupiah(day.income)}`} />
+                        <div className="chart-bar expense-bar" style={{ height: `${(day.expense / maxChartValue) * 100}%` }} title={`Expense: ${formatRupiah(day.expense)}`}
+                          data-tooltip={`Expense: ${formatRupiah(day.expense)}`} />
+                      </div>
+                      <small>{day.label}</small>
+                    </div>
+                  ))}
                 </div>
-
-                <div className="overview-item">
-                  <div>
-                    <span>Expense</span>
-                    <strong className="expense">
-                      {formatRupiah(expense)}
-                    </strong>
-                  </div>
-                  <div className="overview-track">
-                    <div
-                      className="overview-fill expense-fill"
-                      style={{
-                        width: `${income + expense === 0 ? 0 : (expense / (income + expense)) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="overview-footer">
-                  <span>Opening Balance</span>
-                  <strong>{formatRupiah(openingBalance)}</strong>
+                <div className="chart-legend">
+                  <span><i className="legend-income" /> Income</span>
+                  <span><i className="legend-expense" /> Expense</span>
                 </div>
               </div>
 
+              <div className="dashboard-panel expense-breakdown-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Expense Breakdown</h3>
+                    <p>Spending by category</p>
+                  </div>
+                </div>
+                <div className="expense-breakdown-content">
+                  <div className="expense-donut" style={{ background: categoryGradient }}>
+                    <div className="expense-donut-center">
+                      <strong>{formatRupiah(expense)}</strong>
+                      <span>Total Expense</span>
+                    </div>
+                  </div>
+                  <div className="expense-category-list">
+                    {categoryEntries.length === 0 ? (
+                      <p className="empty-transactions">Belum ada pengeluaran.</p>
+                    ) : categoryEntries.map(([category, amount], index) => (
+                      <div className="expense-category-row" key={category}>
+                        <span><i style={{ background: categoryColors[index % categoryColors.length] }} />{category}</span>
+                        <strong>{categoryTotal ? Math.round(amount / categoryTotal * 100) : 0}%</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="dashboard-content dashboard-activities">
               <div className="dashboard-panel">
                 <div className="panel-heading">
                   <div>
                     <h3>Recent Transactions</h3>
                     <p>Your latest activities</p>
                   </div>
-
-                  <button
-                    className="view-all-button"
-                    onClick={() => setActivePage("Transactions")}
-                    type="button"
-                  >
-                    View All →
-                  </button>
+                  <button className="view-all-button" onClick={() => setActivePage("Transactions")} type="button">View All →</button>
                 </div>
-
-                {renderTransactionList(transactions.slice(0, 4))}
-              </div>
-            </section>
-          
-            <section className="dashboard-content dashboard-extra">
-              <div className="dashboard-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>My Goals</h3>
-                    <p>Track your savings targets</p>
-                  </div>
-                </div>
-
-                <form className="mini-form" onSubmit={handleAddGoal}>
-                  <input
-                    type="text"
-                    placeholder="Goal name"
-                    value={goalForm.name}
-                    onChange={e => setGoalForm({ ...goalForm, name: e.target.value })}
-                  />
-
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Target amount (Rp)"
-                    value={goalForm.target}
-                    onChange={e => setGoalForm({ ...goalForm, target: e.target.value })}
-                  />
-
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="Already saved (Rp)"
-                    value={goalForm.saved}
-                    onChange={e => setGoalForm({ ...goalForm, saved: e.target.value })}
-                  />
-
-                  <button type="submit" className="add-transaction-button">
-                    + Add Goal
-                  </button>
-                </form>
-
-                <div className="extra-list">
-                  {goals.length === 0 ? (
-                    <p className="empty-transactions">Belum ada goal.</p>
-                  ) : (
-                    goals.map(goal => {
-                      const progress = Math.min((goal.saved / goal.target) * 100, 100);
-
-                      return (
-                        <div className="extra-item" key={goal.id}>
-                          <div className="extra-item-heading">
-                            <strong>{goal.name}</strong>
-                            <button type="button" onClick={() => handleDeleteGoal(goal.id)}>×</button>
-                          </div>
-                          <div className="extra-meta">
-                            <span>{formatRupiah(goal.saved)}</span>
-                            <span>{Math.round(progress)}%</span>
-                          </div>
-                          <div className="overview-track">
-                            <div className="overview-fill income-fill" style={{ width: `${progress}%` }} />
-                          </div>
-                          <small>Target: {formatRupiah(goal.target)}</small>
-                          
-                          <button
-                            type="button"
-                            className="add-transaction-button"
-                            onClick={() => handleUpdateGoal(goal.id)}
-                            disabled={Number(goal.saved) >= Number(goal.target)}
-                          >
-                            {Number(goal.saved) >= Number(goal.target) ? "Goal Completed" : "+ Add Funds"}
-                          </button>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
+                {renderTransactionList(transactions.slice(0, 5))}
               </div>
 
               <div className="dashboard-panel">
@@ -989,99 +1061,61 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
                     <p>Keep track of your bills</p>
                   </div>
                 </div>
-
                 <form className="mini-form" onSubmit={handleAddBill}>
-                  <input
-                    type="text"
-                    placeholder="Bill name"
-                    value={billForm.name}
-                    onChange={e => setBillForm({ ...billForm, name: e.target.value })}
-                  />
-
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Bill amount (Rp)"
-                    value={billForm.amount}
-                    onChange={e => setBillForm({ ...billForm, amount: e.target.value })}
-                  />
-
-                  <input
-                    type="date"
-                    value={billForm.dueDate}
-                    onChange={e => setBillForm({ ...billForm, dueDate: e.target.value })}
-                  />
-
-                  <button type="submit" className="add-transaction-button">
-                    + Add Bill
-                  </button>
+                  <input type="text" placeholder="Bill name" value={billForm.name} onChange={e => setBillForm({ ...billForm, name: e.target.value })} />
+                  <input type="number" min="1" placeholder="Bill amount (Rp)" value={billForm.amount} onChange={e => setBillForm({ ...billForm, amount: e.target.value })} />
+                  <input type="date" value={billForm.dueDate} onChange={e => setBillForm({ ...billForm, dueDate: e.target.value })} />
+                  <button type="submit" className="add-transaction-button">+ Add Bill</button>
                 </form>
-
                 <div className="extra-list">
-                  {bills.length === 0 ? (
-                    <p className="empty-transactions">Belum ada tagihan.</p>
-                  ) : (
-                    bills
-                      .slice()
-                      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-                      .map(bill => (
-                        <div className="extra-item bill-item" key={bill.id}>
-                          <div className="extra-item-heading">
-                            <strong>{bill.name}</strong>
-                            <button type="button" onClick={() => handleDeleteBill(bill.id)}>×</button>
-                          </div>
-                          <strong>{formatRupiah(bill.amount)}</strong>
-                          <small>Due: {formatDate(bill.dueDate)}</small>
-                        </div>
-                      ))
-                  )}
+                  {bills.length === 0 ? <p className="empty-transactions">Belum ada tagihan.</p> : bills.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate)).map(bill => (
+                    <div className="extra-item bill-item" key={bill.id}>
+                      <div className="extra-item-heading">
+                        <strong>{bill.name}</strong>
+                        <button type="button" onClick={() => handleDeleteBill(bill.id)}>×</button>
+                      </div>
+                      <strong>{formatRupiah(bill.amount)}</strong>
+                      <small>Due: {formatDate(bill.dueDate)}</small>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
 
-            <section className="dashboard-panel dashboard-trend">
+            <section className="dashboard-panel dashboard-goals-panel">
               <div className="panel-heading">
                 <div>
-                  <h3>Financial Trends</h3>
-                  <p>Income and expense activity</p>
+                  <h3>My Goals</h3>
+                  <p>Track your savings targets</p>
                 </div>
-
-                <button
-                  className="view-all-button"
-                  onClick={() => setActivePage("Statistics")}
-                  type="button"
-                >
-                  View Statistics →
-                </button>
               </div>
-
-              <div className="chart">
-                {weeklyStats.map((day, index) => (
-                  <div className="chart-column" key={index}>
-                    <div className="chart-bars">
-                      <div
-                        className="chart-bar income-bar"
-                        style={{
-                          height: `${(day.income / maxChartValue) * 100}%`,
-                        }}
-                        title={`Income: ${formatRupiah(day.income)}`}
-                      />
-                      <div
-                        className="chart-bar expense-bar"
-                        style={{
-                          height: `${(day.expense / maxChartValue) * 100}%`,
-                        }}
-                        title={`Expense: ${formatRupiah(day.expense)}`}
-                      />
+              <form className="mini-form goals-form" onSubmit={handleAddGoal}>
+                <input type="text" placeholder="Goal name" value={goalForm.name} onChange={e => setGoalForm({ ...goalForm, name: e.target.value })} />
+                <input type="number" min="1" placeholder="Target amount (Rp)" value={goalForm.target} onChange={e => setGoalForm({ ...goalForm, target: e.target.value })} />
+                <input type="number" min="0" placeholder="Already saved (Rp)" value={goalForm.saved} onChange={e => setGoalForm({ ...goalForm, saved: e.target.value })} />
+                <button type="submit" className="add-transaction-button">+ Add Goal</button>
+              </form>
+              <div className="goals-list">
+                {goals.length === 0 ? <p className="empty-transactions">Belum ada goal.</p> : goals.map(goal => {
+                  const progress = Math.min((goal.saved / goal.target) * 100, 100);
+                  return (
+                    <div className="extra-item" key={goal.id}>
+                      <div className="extra-item-heading">
+                        <strong>{goal.name}</strong>
+                        <button type="button" onClick={() => handleDeleteGoal(goal.id)}>×</button>
+                      </div>
+                      <div className="extra-meta">
+                        <span>{formatRupiah(goal.saved)}</span>
+                        <span>{Math.round(progress)}%</span>
+                      </div>
+                      <div className="overview-track"><div className="overview-fill income-fill" style={{ width: `${progress}%` }} /></div>
+                      <small>Target: {formatRupiah(goal.target)}</small>
+                      <button type="button" className="add-transaction-button" onClick={() => handleUpdateGoal(goal.id)} disabled={Number(goal.saved) >= Number(goal.target)}>
+                        {Number(goal.saved) >= Number(goal.target) ? "Goal Completed" : "+ Add Funds"}
+                      </button>
                     </div>
-                    <small>{day.label}</small>
-                  </div>
-                ))}
-              </div>
-
-              <div className="chart-legend">
-                <span><i className="legend-income" /> Income</span>
-                <span><i className="legend-expense" /> Expense</span>
+                  );
+                })}
               </div>
             </section>
           </>
@@ -1124,32 +1158,61 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
             );
           })}
 
-          <div className="sidebar-bottom">
+         <div className="sidebar-bottom">
             <p className="sidebar-label">ACCOUNT</p>
 
             <button
               className={`sidebar-link ${activePage === "Settings" ? "active" : ""}`}
               onClick={() => setActivePage("Settings")}
               type="button"
-              aria-label="Settings"
-              title="Settings"
             >
               <AtomIcon
-                icon={UserRound}
+                icon={SettingsOutlinedIcon}
                 className="sidebar-icon"
                 size={22}
-                strokeWidth={1.9}
               />
               <span className="sidebar-link-label">Settings</span>
             </button>
+
+            <button
+              className="sidebar-link sidebar-logout-link"
+              onClick={onLogout}
+              type="button"
+            >
+              <span className="sidebar-logout-icon" aria-hidden="true">↪</span>
+              <span className="sidebar-link-label">Logout</span>
+            </button>
+
+            <div className="sidebar-user-profile">
+              <div className="sidebar-user-avatar">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="sidebar-user-details">
+                <strong>{user.name}</strong>
+                <button type="button" onClick={() => setActivePage("Settings")}>
+                  View Profile
+                </button>
+              </div>
+            </div>
           </div>
         </aside>
       }
       header={
         <header className="dashboard-header">
-          <div>
+          <div className="header-title-block">
             <h1>{activePage}</h1>
-            <p>Welcome back, {user.name}!</p>
+            <div className="header-datetime" aria-label="Tanggal dan waktu saat ini">
+              <span>{currentTime.toLocaleDateString("id-ID", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}</span>
+              <strong>{currentTime.toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}</strong>
+            </div>
           </div>
 
           <div className="profile-info">
