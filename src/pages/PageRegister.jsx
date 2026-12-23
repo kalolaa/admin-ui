@@ -1,12 +1,17 @@
 
-import TemplateCenter from "../components/templates/TemplateCenter";
+import AuthLayout from "../components/templates/AuthLayout";
+import AtomCard from "../components/atoms/AtomCard";
 import OrganismRegisterPanel from "../components/organisms/OrganismRegisterPanel";
 
-function PageRegister() {
+function PageRegister({ onRegisterSuccess }) {
   return (
-    <TemplateCenter>
-      <OrganismRegisterPanel />
-    </TemplateCenter>
+    <AuthLayout>
+      <AtomCard className="auth-card">
+        <OrganismRegisterPanel
+          onRegisterSuccess={onRegisterSuccess}
+        />
+      </AtomCard>
+    </AuthLayout>
   );
 }
 

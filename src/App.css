@@ -1333,3 +1333,339 @@ nav button:hover {
   padding: 10px 18px;
   border-radius: 12px;
 }
+.atom-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 18px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.atom-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: #78949b;
+  cursor: pointer;
+}
+
+.atom-checkbox input:disabled {
+  cursor: not-allowed;
+}
+.atom-google-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.atom-google-button:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.google-icon {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+/* LOGIN BUTTON SPACING */
+.atom-card form > .atom-button,
+.atom-card form > button {
+  margin-bottom: 10px;
+}
+
+/* FORGOT PASSWORD */
+.atom-card .forgot-password-button {
+  width: auto;
+  display: block;
+  margin: 12px auto 0;
+  padding: 5px 10px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+  transform: none;
+}
+
+.atom-card .forgot-password-button:hover {
+  background: transparent;
+  text-decoration: underline;
+  transform: none;
+}
+
+/* GOOGLE BUTTON */
+.atom-card .atom-google-button {
+  margin-top: 15px;
+}
+.auth-card .auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 20px 0 25px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.auth-card .auth-tabs button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  transform: none;
+}
+
+.auth-card .auth-tabs button.active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.auth-card .auth-tabs button:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: none;
+}
+
+/* ===== FINEBANK AUTH REDESIGN ===== */
+body {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(10, 25, 48, 0.18), rgba(10, 25, 48, 0.28)),
+    url("https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=2200&q=90")
+      center / cover fixed no-repeat;
+}
+
+.template-center {
+  min-height: 100vh;
+  padding: 42px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card.atom-card {
+  width: min(100%, 500px);
+  padding: 35px 40px 28px;
+  border-radius: 30px;
+  background: rgba(18, 42, 69, 0.34);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 55px rgba(8, 24, 45, 0.22);
+  backdrop-filter: blur(17px);
+  -webkit-backdrop-filter: blur(17px);
+}
+
+.auth-card .atom-logo {
+  display: none;
+}
+
+.auth-card h2 {
+  margin: 0 0 8px;
+  text-align: left;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.auth-card .auth-description {
+  margin: 0 0 30px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.94);
+}
+
+.auth-card .auth-tabs {
+  display: none;
+}
+
+.auth-card .form-field {
+  position: relative;
+  margin-bottom: 20px;
+  gap: 8px;
+}
+
+.auth-card .form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-card .form-field input {
+  min-height: 48px;
+  padding: 13px 18px;
+  border: 1.5px solid rgba(255,255,255,.58);
+  border-radius: 15px;
+  background: rgba(255,255,255,.08);
+  color: white;
+  font-size: 16px;
+}
+
+.auth-card .form-field input::placeholder {
+  color: rgba(255,255,255,.78);
+}
+
+.auth-card .form-field input:focus {
+  border-color: white;
+  background: rgba(255,255,255,.13);
+}
+
+.auth-card .atom-checkbox {
+  margin: 8px 0 22px;
+  font-size: 15px;
+}
+
+.auth-card .atom-checkbox input {
+  width: 19px;
+  height: 19px;
+  accent-color: #8fc8d7;
+}
+
+.auth-card form > .atom-button,
+.auth-card form > button.atom-button {
+  min-height: 48px;
+  margin: 8px 0 0;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 15px;
+  background: linear-gradient(100deg, #8fc4d6, #367f9b);
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(15, 55, 78, .18);
+}
+
+.auth-card form > .atom-button:hover,
+.auth-card form > button.atom-button:hover {
+  background: linear-gradient(100deg, #a4d7e5, #438da8);
+  transform: translateY(-1px);
+}
+
+.auth-card .login-divider,
+.auth-card .atom-google-button {
+  display: none;
+}
+
+.auth-card .forgot-password-button {
+  display: block;
+  width: auto;
+  margin: 14px auto 0;
+  padding: 5px 8px;
+  background: transparent;
+  color: rgba(255,255,255,.95);
+  font-size: 14px;
+}
+
+.auth-card .forgot-password-button:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.auth-card .auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: rgba(255,255,255,.94);
+  font-size: 15px;
+}
+
+.auth-card .auth-switch button {
+  display: inline;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: white;
+  font-weight: 700;
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+.auth-card .auth-switch button:hover {
+  background: transparent;
+  transform: none;
+}
+
+.auth-card .auth-credit {
+  margin: 42px 0 0;
+  text-align: center;
+  color: rgba(255,255,255,.85);
+  font-size: 13px;
+}
+
+.auth-card .register-content .register-header h1 {
+  text-align: left;
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.auth-card .register-content .register-header p {
+  text-align: left;
+  font-size: 15px;
+}
+
+.auth-card .register-actions button {
+  min-height: 52px;
+}
+
+@media (max-width: 600px) {
+  .template-center {
+    padding: 24px 15px;
+  }
+
+  .auth-card.atom-card {
+    padding: 32px 25px 28px;
+    border-radius: 24px;
+  }
+
+  .auth-card h2 {
+    font-size: 36px;
+  }
+
+  .auth-card .auth-description {
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .auth-card .form-field input {
+    min-height: 54px;
+  }
+
+  .auth-card .auth-credit {
+    margin-top: 30px;
+  }
+}

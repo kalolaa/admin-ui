@@ -1,4 +1,3 @@
-
 import AtomLabel from "../atoms/AtomLabel";
 import AtomInput from "../atoms/AtomInput";
 
@@ -10,6 +9,8 @@ function MoleculeFormField({
   value,
   onChange,
   name,
+  required = false,
+  disabled = false,
 }) {
   return (
     <div className="form-field">
@@ -18,12 +19,14 @@ function MoleculeFormField({
       </AtomLabel>
 
       <AtomInput
-        id={id}
+        id={id || name}
         name={name}
         type={type}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        required={required}
+        disabled={disabled}
       />
     </div>
   );

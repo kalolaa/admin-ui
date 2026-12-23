@@ -1,4 +1,3 @@
-
 function AtomInput({
   id,
   name,
@@ -6,6 +5,9 @@ function AtomInput({
   placeholder,
   value,
   onChange,
+  required = false,
+  disabled = false,
+  autoComplete = "off",
 }) {
   return (
     <input
@@ -15,7 +17,9 @@ function AtomInput({
       placeholder={placeholder}
       value={value ?? ""}
       onChange={onChange}
-      autoComplete="off"
+      required={required}
+      disabled={disabled}
+      autoComplete={autoComplete}
     />
   );
 }

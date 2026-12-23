@@ -1,74 +1,67 @@
-
 import { useState } from "react";
 import AtomCard from "../atoms/AtomCard";
-import AtomButton from "../atoms/AtomButton";
-import MoleculeFormField from "../molecules/MoleculeFormField";
+import FormSignIn from "./FormSignIn";
+import FormForgotPassword from "./FormForgotPassword";
+import OrganismRegisterPanel from "./OrganismRegisterPanel";
 
 function OrganismLoginPanel({ onLogin }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    console.log("LOGIN DIKLIK");
-
-    const savedUser = JSON.parse(
-      localStorage.getItem("registeredUser") || "null"
-    );
-
-    console.log("DATA USER:", savedUser);
-
-    if (!savedUser) {
-      setError("Akun belum terdaftar!");
-      return;
-    }
-
-    if (
-      email.trim() !== savedUser.email ||
-      password !== savedUser.password
-    ) {
-      setError("Email atau password salah!");
-      return;
-    }
-
-    setError("");
-    console.log("LOGIN BERHASIL");
-    onLogin(savedUser);
-  };
+  const [showRegister, setShowRegister] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   return (
-    <AtomCard>
-      <h2>Login</h2>
-
-      <form onSubmit={handleSubmit}>
-        <MoleculeFormField
-          id="email"
-          label="Email"
-          name="email"
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <MoleculeFormField
-          id="password"
-          label="Password"
-          name="password"
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        {error && (
-          <p style={{ color: "#ffb3b3" }}>{error}</p>
-        )}
-
-        <AtomButton type="submit">Login</AtomButton>
-      </form>
+    <AtomCard className="auth-card">
+      {showRegister ? (
+        <>
+          <OrganismRegisterPanel
+            embedded
+            onRegisterSuccess={() => {
+              setShowRegister(false);
+              setShowForgotPassword(false);
+            }}
+          />
+          <p className="auth-switch">
+            Already have an account?{" "}
+            <button type="button" onClick={() => setShowRegister(false)}>
+              Login
+            </button>
+          </p>
+        </>
+      ) : showForgotPassword ? (
+        <>
+          <h2>Forgot Password</h2>
+          <FormForgotPassword onBack={() => setShowForgotPassword(false)} />
+          <p className="auth-switch">
+            Remember your password?{" "}
+            <button type="button" onClick={() => setShowForgotPassword(false)}>
+              Login
+            </button>
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>Login</h2>
+          <p className="auth-description">
+            Welcome back please login to your account
+          </p>
+          <FormSignIn onLogin={onLogin} />
+          <button
+            type="button"
+            className="forgot-password-button"
+            onClick={() => setShowForgotPassword(true)}
+          >
+            Forgot Password?
+          </button>
+          <p className="auth-switch">
+            Don&apos;t have an account?{" "}
+            <button type="button" onClick={() => setShowRegister(true)}>
+              Signup
+            </button>
+          </p>
+          <p className="auth-credit">
+            FINEbank · Secure personal finance
+          </p>
+        </>
+      )}
     </AtomCard>
   );
 }

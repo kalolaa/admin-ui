@@ -1,12 +1,11 @@
-
-import TemplateCenter from "../components/templates/TemplateCenter";
+import AuthLayout from "../components/templates/AuthLayout";
 import OrganismLoginPanel from "../components/organisms/OrganismLoginPanel";
 
 function PageLogin({ onLogin }) {
   return (
-    <TemplateCenter>
+    <AuthLayout>
       <OrganismLoginPanel onLogin={onLogin} />
-    </TemplateCenter>
+    </AuthLayout>
   );
 }
 

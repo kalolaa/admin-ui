@@ -1,10 +1,9 @@
-
 import { useState } from "react";
-import AtomCard from "../atoms/AtomCard";
 import AtomButton from "../atoms/AtomButton";
+import AtomCheckbox from "../atoms/AtomCheckbox";
 import MoleculeFormField from "../molecules/MoleculeFormField";
 
-function OrganismRegisterPanel() {
+function OrganismRegisterPanel({ onRegisterSuccess }) {
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -12,6 +11,7 @@ function OrganismRegisterPanel() {
     confirmPassword: "",
   });
 
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -19,6 +19,17 @@ function OrganismRegisterPanel() {
       ...form,
       [e.target.name]: e.target.value,
     });
+    setError("");
+  };
+
+  const handleReset = () => {
+    setForm({
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    });
+    setAgree(false);
     setError("");
   };
 
@@ -45,6 +56,11 @@ function OrganismRegisterPanel() {
       return;
     }
 
+    if (!agree) {
+      setError("Kamu harus menyetujui ketentuan layanan!");
+      return;
+    }
+
     const user = {
       name: form.name.trim(),
       email: form.email.trim(),
@@ -53,18 +69,14 @@ function OrganismRegisterPanel() {
 
     localStorage.setItem("registeredUser", JSON.stringify(user));
 
-    alert("Registrasi berhasil! Akun berhasil disimpan.");
+    handleReset();
+    alert("Registrasi berhasil! Silakan login.");
 
-    setForm({
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    });
+    onRegisterSuccess?.();
   };
 
   return (
-    <AtomCard className="register-card">
+    <div className="register-content">
       <div className="register-header">
         <h1>Create an account</h1>
         <p>Daftar akun baru untuk mulai menggunakan layanan.</p>
@@ -78,6 +90,7 @@ function OrganismRegisterPanel() {
           placeholder="Masukkan nama lengkap"
           value={form.name}
           onChange={handleChange}
+          required
         />
 
         <MoleculeFormField
@@ -88,6 +101,7 @@ function OrganismRegisterPanel() {
           placeholder="Masukkan email"
           value={form.email}
           onChange={handleChange}
+          required
         />
 
         <MoleculeFormField
@@ -98,6 +112,7 @@ function OrganismRegisterPanel() {
           placeholder="Masukkan password"
           value={form.password}
           onChange={handleChange}
+          required
         />
 
         <MoleculeFormField
@@ -108,6 +123,13 @@ function OrganismRegisterPanel() {
           placeholder="Konfirmasi password"
           value={form.confirmPassword}
           onChange={handleChange}
+          required
+        />
+
+        <AtomCheckbox
+          label="Saya menyetujui ketentuan layanan"
+          checked={agree}
+          onChange={(e) => setAgree(e.target.checked)}
         />
 
         {error && (
@@ -118,7 +140,12 @@ function OrganismRegisterPanel() {
 
         <div className="register-actions">
           <AtomButton type="submit">Register</AtomButton>
-          <AtomButton type="reset" variant="secondary">
+
+          <AtomButton
+            type="button"
+            onClick={handleReset}
+            variant="secondary"
+          >
             Cancel
           </AtomButton>
         </div>
@@ -127,7 +154,7 @@ function OrganismRegisterPanel() {
       <p className="register-footer">
         Dengan mendaftar, kamu menyetujui ketentuan layanan kami.
       </p>
-    </AtomCard>
+    </div>
   );
 }
 
