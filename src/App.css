@@ -2613,3 +2613,136 @@ body {
     display: none !important;
   }
 }
+
+/* ===== STATE & UI LIBRARY PRACTICE ===== */
+.state-ui-practice-panel {
+  margin-bottom: 20px;
+}
+
+.state-ui-practice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+
+.state-ui-practice-button {
+  width: auto !important;
+  min-width: 105px;
+  padding: 10px 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.state-ui-practice-button:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  transform: translateY(-1px);
+}
+
+.state-ui-practice-button.active {
+  background: rgba(142, 232, 194, 0.24) !important;
+  border-color: rgba(142, 232, 194, 0.85) !important;
+  color: #eafff5 !important;
+}
+
+.finebank-stepper {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 16px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.finebank-stepper-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-size: 14px;
+}
+
+.finebank-stepper-count {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(142, 232, 194, 0.18);
+  color: #caffea;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.finebank-stepper-content strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.finebank-stepper .MuiMobileStepper-root {
+  min-height: 42px;
+}
+
+.finebank-stepper .MuiButton-root {
+  min-width: 78px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+}
+
+.finebank-stepper .MuiButton-root:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.finebank-stepper .MuiButton-root.Mui-disabled {
+  opacity: 0.4;
+}
+
+/* MUI chart container: keep it inside the glass panel. */
+.bars-dataset-panel {
+  min-width: 0;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.bars-dataset-panel .MuiChartsAxis-tickLabel,
+.bars-dataset-panel .MuiChartsLegend-label,
+.bars-dataset-panel .MuiChartsAxis-label {
+  fill: rgba(255, 255, 255, 0.88) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.bars-dataset-panel .MuiChartsAxis-line,
+.bars-dataset-panel .MuiChartsAxis-tick {
+  stroke: rgba(255, 255, 255, 0.3) !important;
+}
+
+@media (max-width: 600px) {
+  .state-ui-practice-buttons {
+    gap: 8px;
+  }
+
+  .state-ui-practice-button {
+    min-width: 0;
+    flex: 1 1 30%;
+    padding: 10px 8px !important;
+    font-size: 12px !important;
+  }
+
+  .finebank-stepper {
+    padding: 12px 10px 8px;
+  }
+
+  .finebank-stepper-content {
+    flex-wrap: wrap;
+  }
+}
+

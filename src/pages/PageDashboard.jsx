@@ -4,13 +4,22 @@ import OverviewIcon from "../assets/icons/overview.svg?react";
 import { useEffect, useState } from "react";
 import TemplateMain from "../components/templates/TemplateMain";
 import AtomIcon from "../components/atoms/AtomIcon";
+import DotsMobileStepper from "../components/atoms/DotsMobileStepper";
+import BarsDataset from "../components/atoms/BarsDataset";
 import {
   ArrowLeftRight,
   Wallet,
   ChartNoAxesColumnIncreasing,
 } from "lucide-react";
 
+const stateUiData = [
+  { id: 1, desc: "Universitas" },
+  { id: 2, desc: "Dian" },
+  { id: 3, desc: "Nuswantoro" },
+];
+
 function PageDashboard({ user, onLogout, onUpdateUser }) {
+  const [selectedButton, setSelectedButton] = useState(1);
   const storageKey = `transactions_${user.email}`;
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("all");
@@ -1018,6 +1027,44 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
       default:
         return (
           <>
+            <section className="dashboard-panel state-ui-practice-panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>State & UI Library Practice</h3>
+                  <p>Array of objects ditampilkan sebagai tombol</p>
+                </div>
+              </div>
+              <div className="state-ui-practice-buttons">
+                {stateUiData.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`state-ui-practice-button ${
+                      selectedButton === item.id ? "active" : ""
+                    }`}
+                    onClick={() => setSelectedButton(item.id)}
+                  >
+                    {item.desc}
+                  </button>
+                ))}
+              </div>
+              <DotsMobileStepper
+                data={stateUiData.map(item => item.desc)}
+                activeStep={selectedButton - 1}
+                onStepChange={(step) => setSelectedButton(step + 1)}
+              />
+            </section>
+
+            <section className="dashboard-panel bars-dataset-panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>Income & Expense Overview</h3>
+                  <p>Monthly financial comparison</p>
+                </div>
+              </div>
+              <BarsDataset />
+            </section>
+
             <section className="summary-grid dashboard-kpis">
               <div className="summary-card">
                 <span>Total Balance</span>
