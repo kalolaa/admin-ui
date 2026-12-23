@@ -121,6 +121,15 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
   });
 
   const [error, setError] = useState("");
+
+  // State untuk modal Add Funds.
+  const [showGoalFundsModal, setShowGoalFundsModal] = useState(false);
+  const [selectedGoalId, setSelectedGoalId] = useState(null);
+  const [goalFundsAmount, setGoalFundsAmount] = useState("");
+  const [goalFundsError, setGoalFundsError] = useState("");
+  const [goalFormError, setGoalFormError] = useState("");
+  const [billFormError, setBillFormError] = useState("");
+  const [pendingDelete, setPendingDelete] = useState(null);
   const income = transactions
     .filter(item => item.type === "income")
     .reduce((total, item) => total + item.amount, 0);
@@ -376,9 +385,7 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Yakin ingin menghapus transaksi ini?")) {
-      setTransactions(prev => prev.filter(item => item.id !== id));
-    }
+    setPendingDelete({ type: "transaction", id });
   };
 
   const handleAddGoal = (e) => {
@@ -387,8 +394,16 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
     const target = Number(goalForm.target);
     const saved = Number(goalForm.saved || 0);
 
-    if (!goalForm.name.trim() || target <= 0 || saved < 0 || saved > target) {
-      alert("Periksa nama dan nominal goal.");
+    if (!goalForm.name.trim()) {
+      setGoalFormError("Nama goal wajib diisi.");
+      return;
+    }
+    if (!Number.isFinite(target) || target <= 0) {
+      setGoalFormError("Target harus lebih dari Rp0.");
+      return;
+    }
+    if (!Number.isFinite(saved) || saved < 0 || saved > target) {
+      setGoalFormError("Dana awal tidak boleh negatif atau melebihi target.");
       return;
     }
 
@@ -403,6 +418,7 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
     ]);
 
     setGoalForm({ name: "", target: "", saved: "" });
+    setGoalFormError("");
   };
 
   const handleAddBill = (e) => {
@@ -410,8 +426,16 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
 
     const amount = Number(billForm.amount);
 
-    if (!billForm.name.trim() || amount <= 0 || !billForm.dueDate) {
-      alert("Lengkapi data tagihan.");
+    if (!billForm.name.trim()) {
+      setBillFormError("Nama tagihan wajib diisi.");
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setBillFormError("Nominal tagihan harus lebih dari Rp0.");
+      return;
+    }
+    if (!billForm.dueDate || Number.isNaN(Date.parse(billForm.dueDate))) {
+      setBillFormError("Tanggal jatuh tempo wajib dipilih.");
       return;
     }
 
@@ -426,36 +450,64 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
     ]);
 
     setBillForm({ name: "", amount: "", dueDate: "" });
+    setBillFormError("");
   };
 
   const handleDeleteGoal = (id) => {
-    setGoals(prev => prev.filter(item => item.id !== id));
+    setPendingDelete({ type: "goal", id });
   };
 
   const handleDeleteBill = (id) => {
-    setBills(prev => prev.filter(item => item.id !== id));
+    setPendingDelete({ type: "bill", id });
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+
+    if (pendingDelete.type === "transaction") {
+      setTransactions(prev => prev.filter(item => item.id !== pendingDelete.id));
+    } else if (pendingDelete.type === "goal") {
+      setGoals(prev => prev.filter(item => item.id !== pendingDelete.id));
+    } else if (pendingDelete.type === "bill") {
+      setBills(prev => prev.filter(item => item.id !== pendingDelete.id));
+    }
+
+    setPendingDelete(null);
   };
 
   const handleUpdateGoal = (id) => {
     const goal = goals.find(item => item.id === id);
     if (!goal) return;
 
-    const input = window.prompt(
-      `Berapa dana yang ingin ditambahkan ke ${goal.name}?`
-    );
+    setSelectedGoalId(id);
+    setGoalFundsAmount("");
+    setGoalFundsError("");
+    setShowGoalFundsModal(true);
+  };
 
-    if (input === null) return;
+  const handleSubmitGoalFunds = (e) => {
+    e.preventDefault();
 
-    const amount = Number(input);
+    const amount = Number(goalFundsAmount);
+    const goal = goals.find(item => item.id === selectedGoalId);
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      alert("Masukkan nominal yang valid.");
+    if (!goal) {
+      setGoalFundsError("Goal tidak ditemukan.");
+      return;
+    }
+
+    if (
+      goalFundsAmount.trim() === "" ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
+      setGoalFundsError("Masukkan nominal lebih dari Rp0.");
       return;
     }
 
     setGoals(prev =>
       prev.map(item =>
-        item.id === id
+        item.id === selectedGoalId
           ? {
               ...item,
               saved: Math.min(
@@ -466,14 +518,19 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
           : item
       )
     );
+
+    setShowGoalFundsModal(false);
+    setSelectedGoalId(null);
+    setGoalFundsAmount("");
+    setGoalFundsError("");
   };
 
+  // Data menu disimpan dalam array agar navigasi mudah dikembangkan.
   const menuItems = [
-    "Dashboard",
-    "Transactions",
-    "My Wallet",
-    "Statistics",
-    "Settings",
+    { id: 1, name: "Dashboard", icon: OverviewIcon },
+    { id: 2, name: "Transactions", icon: ArrowLeftRight },
+    { id: 3, name: "My Wallet", icon: Wallet },
+    { id: 4, name: "Statistics", icon: ChartNoAxesColumnIncreasing },
   ];
 
   const handleUpdateProfile = (e) => {
@@ -1062,11 +1119,14 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
                   </div>
                 </div>
                 <form className="mini-form" onSubmit={handleAddBill}>
-                  <input type="text" placeholder="Bill name" value={billForm.name} onChange={e => setBillForm({ ...billForm, name: e.target.value })} />
-                  <input type="number" min="1" placeholder="Bill amount (Rp)" value={billForm.amount} onChange={e => setBillForm({ ...billForm, amount: e.target.value })} />
-                  <input type="date" value={billForm.dueDate} onChange={e => setBillForm({ ...billForm, dueDate: e.target.value })} />
+                  <input type="text" placeholder="Bill name" value={billForm.name} onChange={e => { setBillForm({ ...billForm, name: e.target.value }); setBillFormError(""); }} />
+                  <input type="number" min="1" placeholder="Bill amount (Rp)" value={billForm.amount} onChange={e => { setBillForm({ ...billForm, amount: e.target.value }); setBillFormError(""); }} />
+                  <input type="date" value={billForm.dueDate} onChange={e => { setBillForm({ ...billForm, dueDate: e.target.value }); setBillFormError(""); }} />
                   <button type="submit" className="add-transaction-button">+ Add Bill</button>
                 </form>
+                {billFormError && (
+                  <p className="transaction-error bill-form-error">{billFormError}</p>
+                )}
                 <div className="extra-list">
                   {bills.length === 0 ? <p className="empty-transactions">Belum ada tagihan.</p> : bills.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate)).map(bill => (
                     <div className="extra-item bill-item" key={bill.id}>
@@ -1090,11 +1150,14 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
                 </div>
               </div>
               <form className="mini-form goals-form" onSubmit={handleAddGoal}>
-                <input type="text" placeholder="Goal name" value={goalForm.name} onChange={e => setGoalForm({ ...goalForm, name: e.target.value })} />
-                <input type="number" min="1" placeholder="Target amount (Rp)" value={goalForm.target} onChange={e => setGoalForm({ ...goalForm, target: e.target.value })} />
-                <input type="number" min="0" placeholder="Already saved (Rp)" value={goalForm.saved} onChange={e => setGoalForm({ ...goalForm, saved: e.target.value })} />
+                <input type="text" placeholder="Goal name" value={goalForm.name} onChange={e => { setGoalForm({ ...goalForm, name: e.target.value }); setGoalFormError(""); }} />
+                <input type="number" min="1" placeholder="Target amount (Rp)" value={goalForm.target} onChange={e => { setGoalForm({ ...goalForm, target: e.target.value }); setGoalFormError(""); }} />
+                <input type="number" min="0" placeholder="Already saved (Rp)" value={goalForm.saved} onChange={e => { setGoalForm({ ...goalForm, saved: e.target.value }); setGoalFormError(""); }} />
                 <button type="submit" className="add-transaction-button">+ Add Goal</button>
               </form>
+              {goalFormError && (
+                <p className="transaction-error goal-form-error">{goalFormError}</p>
+              )}
               <div className="goals-list">
                 {goals.length === 0 ? <p className="empty-transactions">Belum ada goal.</p> : goals.map(goal => {
                   const progress = Math.min((goal.saved / goal.target) * 100, 100);
@@ -1131,32 +1194,23 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
 
           <p className="sidebar-label">MENU</p>
 
-          {menuItems.slice(0, 4).map(item => {
-            const Icon = {
-              Dashboard: OverviewIcon,
-              Transactions: ArrowLeftRight,
-              "My Wallet": Wallet,
-              Statistics: ChartNoAxesColumnIncreasing,
-            }[item];
-
-            return (
-              <button
-                key={item}
-                className={`sidebar-link ${activePage === item ? "active" : ""}`}
-                onClick={() => setActivePage(item)}
-                type="button"
-                aria-label={item}
-                title={item}
-              >
-                <AtomIcon
-                  icon={Icon}
-                  className="sidebar-icon"
-                  size={22}
-                />
-                <span className="sidebar-link-label">{item}</span>
-              </button>
-            );
-          })}
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              className={`sidebar-link ${activePage === item.name ? "active" : ""}`}
+              onClick={() => setActivePage(item.name)}
+              type="button"
+              aria-label={item.name}
+              title={item.name}
+            >
+              <AtomIcon
+                icon={item.icon}
+                className="sidebar-icon"
+                size={22}
+              />
+              <span className="sidebar-link-label">{item.name}</span>
+            </button>
+          ))}
 
          <div className="sidebar-bottom">
             <p className="sidebar-label">ACCOUNT</p>
@@ -1224,7 +1278,8 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
         </header>
       }
       overlay={
-        showForm && (
+        <>
+        {showForm && (
           <div className="transaction-modal-overlay">
             <div className="transaction-modal">
               <div className="panel-heading">
@@ -1311,7 +1366,139 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
               </form>
             </div>
           </div>
-        )
+        )}
+
+        {pendingDelete && (
+          <div
+            className="transaction-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPendingDelete(null);
+            }}
+          >
+            <div
+              className="transaction-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-confirm-title"
+            >
+              <div className="panel-heading">
+                <div>
+                  <h3 id="delete-confirm-title">Confirm Delete</h3>
+                  <p>Yakin ingin menghapus data ini? Tindakan ini tidak bisa dibatalkan.</p>
+                </div>
+                <button
+                  className="modal-close"
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => setPendingDelete(null)}
+                >
+                  ×
+                </button>
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="modal-cancel"
+                  onClick={() => setPendingDelete(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="modal-submit"
+                  onClick={confirmDelete}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showGoalFundsModal && (
+          <div
+            className="transaction-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setShowGoalFundsModal(false);
+                setSelectedGoalId(null);
+                setGoalFundsAmount("");
+                setGoalFundsError("");
+              }
+            }}
+          >
+            <div
+              className="transaction-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="goal-funds-title"
+            >
+              <div className="panel-heading">
+                <div>
+                  <h3 id="goal-funds-title">Add Funds</h3>
+                  <p>
+                    Tambahkan dana ke{" "}
+                    {goals.find(goal => goal.id === selectedGoalId)?.name || "goal tabungan"}.
+                  </p>
+                </div>
+                <button
+                  className="modal-close"
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => {
+                    setShowGoalFundsModal(false);
+                    setSelectedGoalId(null);
+                    setGoalFundsAmount("");
+                    setGoalFundsError("");
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitGoalFunds}>
+                <label htmlFor="goal-funds-amount">Nominal (Rupiah)</label>
+                <input
+                  id="goal-funds-amount"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  placeholder="Contoh: 500000"
+                  value={goalFundsAmount}
+                  onChange={e => {
+                    setGoalFundsAmount(e.target.value);
+                    setGoalFundsError("");
+                  }}
+                  autoFocus
+                />
+
+                {goalFundsError && (
+                  <p className="transaction-error">{goalFundsError}</p>
+                )}
+
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="modal-cancel"
+                    onClick={() => {
+                      setShowGoalFundsModal(false);
+                      setSelectedGoalId(null);
+                      setGoalFundsAmount("");
+                      setGoalFundsError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="modal-submit">
+                    Add Funds
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+        </>
       }
     >
       {renderContent()}
