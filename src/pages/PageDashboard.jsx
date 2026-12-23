@@ -1,5 +1,15 @@
 
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import OverviewIcon from "../assets/icons/overview.svg?react";
 import { useEffect, useState } from "react";
+import TemplateMain from "../components/templates/TemplateMain";
+import AtomIcon from "../components/atoms/AtomIcon";
+import {
+  ArrowLeftRight,
+  Wallet,
+  ChartNoAxesColumnIncreasing,
+  UserRound,
+} from "lucide-react";
 
 function PageDashboard({ user, onLogout, onUpdateUser }) {
   const storageKey = `transactions_${user.email}`;
@@ -1080,39 +1090,62 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
   };
 
   return (
-    <div className="dashboard">
-      <aside className="dashboard-sidebar">
-        <h2 className="dashboard-logo">◈ FINEbank</h2>
+    <TemplateMain
+      sidebar={
+        <aside className="dashboard-sidebar">
+          <h2 className="dashboard-logo">◈ FINEbank</h2>
 
-        <p className="sidebar-label">MENU</p>
+          <p className="sidebar-label">MENU</p>
 
-        {menuItems.slice(0, 4).map(item => (
-          <button
-            key={item}
-            className={`sidebar-link ${activePage === item ? "active" : ""}`}
-            onClick={() => setActivePage(item)}
-            type="button"
-          >
-            {item === "Dashboard" ? "▦" :
-              item === "Transactions" ? "↗" :
-              item === "My Wallet" ? "▣" : "◷"} {item}
-          </button>
-        ))}
+          {menuItems.slice(0, 4).map(item => {
+            const Icon = {
+              Dashboard: OverviewIcon,
+              Transactions: ArrowLeftRight,
+              "My Wallet": Wallet,
+              Statistics: ChartNoAxesColumnIncreasing,
+            }[item];
 
-        <div className="sidebar-bottom">
-          <p className="sidebar-label">ACCOUNT</p>
+            return (
+              <button
+                key={item}
+                className={`sidebar-link ${activePage === item ? "active" : ""}`}
+                onClick={() => setActivePage(item)}
+                type="button"
+                aria-label={item}
+                title={item}
+              >
+                <AtomIcon
+                  icon={Icon}
+                  className="sidebar-icon"
+                  size={22}
+                />
+                <span className="sidebar-link-label">{item}</span>
+              </button>
+            );
+          })}
 
-          <button
-            className={`sidebar-link ${activePage === "Settings" ? "active" : ""}`}
-            onClick={() => setActivePage("Settings")}
-            type="button"
-          >
-            ⚙ Settings
-          </button>
-        </div>
-      </aside>
+          <div className="sidebar-bottom">
+            <p className="sidebar-label">ACCOUNT</p>
 
-      <main className="dashboard-main">
+            <button
+              className={`sidebar-link ${activePage === "Settings" ? "active" : ""}`}
+              onClick={() => setActivePage("Settings")}
+              type="button"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <AtomIcon
+                icon={UserRound}
+                className="sidebar-icon"
+                size={22}
+                strokeWidth={1.9}
+              />
+              <span className="sidebar-link-label">Settings</span>
+            </button>
+          </div>
+        </aside>
+      }
+      header={
         <header className="dashboard-header">
           <div>
             <h1>{activePage}</h1>
@@ -1126,99 +1159,100 @@ function PageDashboard({ user, onLogout, onUpdateUser }) {
             <span>{user.name}</span>
           </div>
         </header>
+      }
+      overlay={
+        showForm && (
+          <div className="transaction-modal-overlay">
+            <div className="transaction-modal">
+              <div className="panel-heading">
+                <div>
+                  <h3>{editingId ? "Edit Transaction" : "Add Transaction"}</h3>
+                  <p>Enter your transaction details</p>
+                </div>
 
-        {renderContent()}
-      </main>
-
-      {showForm && (
-        <div className="transaction-modal-overlay">
-          <div className="transaction-modal">
-            <div className="panel-heading">
-              <div>
-                <h3>{editingId ? "Edit Transaction" : "Add Transaction"}</h3>
-                <p>Enter your transaction details</p>
-              </div>
-
-              <button
-                className="modal-close"
-                onClick={() => setShowForm(false)}
-                type="button"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <label>Transaction Type</label>
-              <select
-                value={form.type}
-                onChange={e => setForm({ ...form, type: e.target.value })}
-              >
-                <option value="income">Income</option>
-                <option value="expense">Expense</option>
-              </select>
-
-              <label>Transaction Name</label>
-              <input
-                type="text"
-                placeholder="Example: Monthly Salary"
-                value={form.name}
-                onChange={e => setForm({ ...form, name: e.target.value })}
-              />
-
-              <label>Category</label>
-              <select
-                value={form.category}
-                onChange={e => setForm({ ...form, category: e.target.value })}
-              >
-                <option value="Salary">Salary</option>
-                <option value="Food">Food</option>
-                <option value="Shopping">Shopping</option>
-                <option value="Bills">Bills</option>
-                <option value="Transport">Transport</option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Health">Health</option>
-                <option value="Education">Education</option>
-                <option value="Freelance">Freelance</option>
-                <option value="Other">Other</option>
-              </select>
-
-              <label>Amount (Rupiah)</label>
-              <input
-                type="number"
-                min="1"
-                placeholder="Example: 500000"
-                value={form.amount}
-                onChange={e => setForm({ ...form, amount: e.target.value })}
-              />
-
-              <label>Date</label>
-              <input
-                type="date"
-                value={form.date}
-                onChange={e => setForm({ ...form, date: e.target.value })}
-              />
-
-              {error && <p className="transaction-error">{error}</p>}
-
-              <div className="modal-actions">
                 <button
-                  type="button"
-                  className="modal-cancel"
+                  className="modal-close"
                   onClick={() => setShowForm(false)}
+                  type="button"
                 >
-                  Cancel
-                </button>
-
-                <button type="submit" className="modal-submit">
-                  {editingId ? "Save Changes" : "Save Transaction"}
+                  ×
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSubmit}>
+                <label>Transaction Type</label>
+                <select
+                  value={form.type}
+                  onChange={e => setForm({ ...form, type: e.target.value })}
+                >
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+
+                <label>Transaction Name</label>
+                <input
+                  type="text"
+                  placeholder="Example: Monthly Salary"
+                  value={form.name}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
+                />
+
+                <label>Category</label>
+                <select
+                  value={form.category}
+                  onChange={e => setForm({ ...form, category: e.target.value })}
+                >
+                  <option value="Salary">Salary</option>
+                  <option value="Food">Food</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Health">Health</option>
+                  <option value="Education">Education</option>
+                  <option value="Freelance">Freelance</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                <label>Amount (Rupiah)</label>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Example: 500000"
+                  value={form.amount}
+                  onChange={e => setForm({ ...form, amount: e.target.value })}
+                />
+
+                <label>Date</label>
+                <input
+                  type="date"
+                  value={form.date}
+                  onChange={e => setForm({ ...form, date: e.target.value })}
+                />
+
+                {error && <p className="transaction-error">{error}</p>}
+
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="modal-cancel"
+                    onClick={() => setShowForm(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button type="submit" className="modal-submit">
+                    {editingId ? "Save Changes" : "Save Transaction"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    >
+      {renderContent()}
+    </TemplateMain>
   );
 }
 
