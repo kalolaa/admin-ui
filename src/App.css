@@ -2344,7 +2344,6 @@ body {
   }
 }
 
-
 /* Statistics page: chart and category breakdown */
 .statistics-visual-grid {
   display: grid;
@@ -2398,8 +2397,6 @@ body {
     flex-direction: column;
   }
 }
-
-
 
 /* Targeted repair: My Wallet layout */
 .wallet-balance-card {
@@ -2746,3 +2743,340 @@ body {
   }
 }
 
+/* Recent Transactions tabs - State with Hooks */
+.recent-transaction-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.recent-transaction-tab {
+  width: auto !important;
+  padding: 10px 16px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.68) !important;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+}
+
+.recent-transaction-tab:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.recent-transaction-tab.active {
+  color: #8ee8c2 !important;
+  border-bottom-color: #8ee8c2 !important;
+}
+
+.recent-transaction-card-content .transaction-list {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .recent-transaction-tab {
+    padding: 9px 12px 10px !important;
+  }
+}
+
+
+/* ===== FINEBANK MUI BAR CHART ===== */
+.bars-dataset-panel {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 22px !important;
+}
+
+.bars-dataset-panel .bars-dataset-chart {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 310px;
+  overflow: visible;
+}
+
+.bars-dataset-panel .bars-dataset-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 4px 0 0;
+  color: rgba(255,255,255,0.94);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bars-dataset-panel .bars-dataset-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bars-dataset-panel .bars-dataset-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: 0 0 12px;
+}
+
+.bars-dataset-panel .bars-legend-income { background: #8ee8c2; }
+.bars-dataset-panel .bars-legend-expense { background: #9bbbd8; }
+
+.bars-dataset-panel .bars-dataset-chart .MuiChartsSurface-root {
+  width: 100% !important;
+  height: 270px !important;
+  overflow: visible;
+}
+
+.bars-dataset-panel .bars-dataset-chart .MuiChartsAxis-tickLabel {
+  fill: rgba(255,255,255,0.94) !important;
+  font-size: 12px !important;
+}
+
+.bars-dataset-panel .bars-dataset-chart .MuiChartsAxis-line,
+.bars-dataset-panel .bars-dataset-chart .MuiChartsAxis-tick {
+  stroke: rgba(255,255,255,0.35) !important;
+}
+
+.bars-dataset-panel .bars-dataset-chart .MuiBarElement-root,
+.bars-dataset-panel .bars-dataset-chart .MuiBarElement-root:focus,
+.bars-dataset-panel .bars-dataset-chart .MuiBarElement-root:focus-visible,
+.bars-dataset-panel .bars-dataset-chart .MuiBarElement-root.Mui-focused {
+  outline: none !important;
+  stroke: none !important;
+  filter: none !important;
+}
+
+.bars-dataset-panel .bars-dataset-chart svg:focus,
+.bars-dataset-panel .bars-dataset-chart svg:focus-visible,
+.bars-dataset-panel .bars-dataset-chart .MuiChartsSurface-root:focus,
+.bars-dataset-panel .bars-dataset-chart .MuiChartsSurface-root:focus-visible {
+  outline: none !important;
+}
+
+@media (max-width: 600px) {
+  .bars-dataset-panel { padding: 16px 12px !important; }
+  .bars-dataset-panel .bars-dataset-chart { height: 270px; }
+  .bars-dataset-panel .bars-dataset-chart .MuiChartsSurface-root { height: 230px !important; }
+  .bars-dataset-panel .bars-dataset-legend { gap: 16px; font-size: 12px; }
+}
+
+
+/* Statistics chart: grouped bars with fixed axis, labels and top legend */
+.statistics-chart {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.statistics-chart-legend {
+  justify-content: center;
+  margin: 0 0 18px;
+  gap: 28px;
+  font-size: 13px;
+}
+
+.statistics-chart-body {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 290px;
+}
+
+.statistics-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 0 29px;
+  color: rgba(255,255,255,0.82);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.statistics-plot {
+  min-width: 0;
+  height: 290px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  border-bottom: 1px solid rgba(255,255,255,0.35);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.12) 0,
+    rgba(255,255,255,0.12) 1px,
+    transparent 1px,
+    transparent 25%
+  );
+}
+
+.statistics-chart-column {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.statistics-bars {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(3px, 0.6vw, 9px);
+  padding: 0 3px;
+}
+
+.statistics-bar {
+  width: min(34%, 30px);
+  min-width: 7px;
+  max-width: 30px;
+  flex: 0 1 30px;
+  border-radius: 5px 5px 0 0;
+  transition: height 0.25s ease;
+  cursor: default;
+  outline: none;
+  border: 0;
+}
+
+.statistics-bar.income-bar {
+  background: #8ee8c2;
+}
+
+.statistics-bar.expense-bar {
+  background: #9bbbd8;
+}
+
+.statistics-bar:hover {
+  filter: brightness(1.06);
+}
+
+.statistics-x-label {
+  height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: rgba(255,255,255,0.9);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .statistics-chart-body {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .statistics-plot {
+    height: 220px;
+  }
+  .statistics-chart-body {
+    min-height: 220px;
+  }
+  .statistics-y-axis {
+    font-size: 9px;
+    padding-bottom: 27px;
+  }
+  .statistics-x-label {
+    font-size: 9px;
+  }
+  .statistics-bars {
+    gap: 3px;
+  }
+  .statistics-bar {
+    min-width: 5px;
+  }
+}
+
+/* ===== FIX TOOLTIP TIDAK KETINDIH PANEL SEBELAH ===== */
+.dashboard-content,
+.dashboard-extra {
+  overflow: visible !important;
+}
+
+.dashboard-content > .dashboard-panel,
+.dashboard-extra > .dashboard-panel {
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-content > .statistics-chart-panel:hover,
+.dashboard-extra > .statistics-chart-panel:hover,
+.dashboard-content > .bars-dataset-panel:hover,
+.dashboard-extra > .bars-dataset-panel:hover {
+  z-index: 30;
+}
+
+.bars-dataset-panel,
+.bars-dataset-panel .bars-dataset-chart,
+.bars-dataset-panel .MuiChartsSurface-root {
+  overflow: visible !important;
+}
+
+.statistics-chart-panel,
+.statistics-chart-panel .statistics-chart,
+.statistics-chart-panel .statistics-chart-body,
+.statistics-chart-panel .statistics-plot,
+.analytics-trend {
+  overflow: visible !important;
+}
+
+.statistics-chart-panel:hover,
+.analytics-trend:hover {
+  position: relative;
+  z-index: 30;
+}
+
+.chart-column,
+.statistics-chart-column,
+.statistics-bars {
+  position: relative;
+}
+
+.chart-bar::after {
+  z-index: 100 !important;
+}
+
+/* ===== FIX FINAL: STATISTICS TOOLTIP DI ATAS PANEL BREAKDOWN ===== */
+.dashboard-content.dashboard-statistics,
+.dashboard-content:has(.statistics-chart-panel) {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+}
+
+.statistics-chart-panel {
+  position: relative !important;
+  z-index: 50 !important;
+  overflow: visible !important;
+}
+
+.statistics-breakdown-panel {
+  position: relative !important;
+  z-index: 1 !important;
+  overflow: visible !important;
+}
+
+.statistics-chart-panel .chart,
+.statistics-chart-panel .chart-column,
+.statistics-chart-panel .chart-bars,
+.statistics-chart-panel .chart-bar {
+  overflow: visible !important;
+}
+
+.statistics-chart-panel .chart-bar::after {
+  z-index: 999 !important;
+}
